@@ -1,0 +1,55 @@
+# ============================================
+# AVC Stroke Microservice V3.1
+# Requirements — Production Dependencies
+# ============================================
+
+# --- Core API Framework ---
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+aiofiles>=23.2.1
+
+# --- Deep Learning / CNN (Fine-tuned EfficientNetB0) ---
+torch>=2.1.0
+torchvision>=0.16.0
+timm>=0.9.7
+
+# --- Vision Language Model (Qwen2-VL) ---
+transformers>=4.40.0
+accelerate>=0.27.0
+qwen-vl-utils>=0.0.8
+huggingface-hub>=0.22.0
+sentencepiece>=0.1.99
+
+# --- NLP (Feature Extraction) ---
+langdetect>=1.0.9
+
+# --- Medical Imaging (PNG/JPEG only — no DICOM/NIfTI) ---
+Pillow>=10.0.0
+opencv-python-headless>=4.8.0
+
+# --- PDF Processing ---
+pymupdf>=1.25.0
+
+# --- Machine Learning & Data Science ---
+pandas>=2.1.0
+numpy>=1.26.0
+scikit-learn>=1.3.2
+xgboost>=2.0.0
+imbalanced-learn>=0.11.0
+joblib>=1.3.2
+
+# --- Visualization ---
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# --- Testing ---
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
+httpx>=0.26.0
+
+# --- Utilities ---
+python-dotenv>=1.0.0
+loguru>=0.7.2

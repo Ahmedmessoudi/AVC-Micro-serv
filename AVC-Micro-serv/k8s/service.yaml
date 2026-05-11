@@ -1,0 +1,16 @@
+# AVC Stroke Prediction — Kubernetes Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: avc-prediction-svc
+  labels:
+    app: avc-prediction
+spec:
+  type: ClusterIP
+  selector:
+    app: avc-prediction
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP

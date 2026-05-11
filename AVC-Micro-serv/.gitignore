@@ -1,0 +1,71 @@
+# ============================================
+# AVC Stroke Microservice V3.0
+# ============================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# --- Virtual Environment ---
+venv/
+env/
+.venv/
+
+# --- Environment Variables ---
+.env
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Uploads ---
+uploads/ct_scans/*
+uploads/medical_reports/*
+!uploads/ct_scans/.gitkeep
+!uploads/medical_reports/.gitkeep
+
+# --- ML Saved Models ---
+ml/saved_models/*.pkl
+ml/saved_models/*.pth
+ml/saved_models/*.onnx
+ml/saved_models/*.joblib
+!ml/saved_models/.gitkeep
+
+# --- Data (large datasets) ---
+data/AVC Hémorragique/
+data/AVC Ischémique + Normal/
+data/*.zip
+data/rsna-hemorrhage/
+data/AISD/
+data/isles22/
+data/johns-hopkins-stroke/
+data/samples/
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- Testing ---
+.pytest_cache/
+htmlcov/
+.coverage
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Docker ---
+*.log
+
+# --- Training Results ---
+ml/training/results/
+ml/notebooks/figures/
+cnn/checkpoints/

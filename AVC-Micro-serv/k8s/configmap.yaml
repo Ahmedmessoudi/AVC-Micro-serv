@@ -1,0 +1,15 @@
+# AVC Stroke Prediction — ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: avc-prediction-config
+data:
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  LOG_LEVEL: "INFO"
+  DEVICE: "cpu"
+  CNN_THRESHOLD: "0.60"
+  CNN_BACKBONE: "efficientnet_b0"
+  CNN_NUM_CLASSES_MULTICLASS: "3"
+  ENABLE_RISK_SCORER: "true"
+  DEFAULT_LANGUAGE: "auto"

@@ -1,0 +1,28 @@
+# ============================================
+# AVC Stroke Microservice V3.1 — Docker Compose
+# ============================================
+version: "3.8"
+
+services:
+  avc-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: avc-prediction-api
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=INFO
+      - DEVICE=cpu
+    volumes:
+      - ./data:/app/data:ro
+      - ./ml/saved_models:/app/ml/saved_models:ro
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped

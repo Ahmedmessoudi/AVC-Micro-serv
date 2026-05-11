@@ -1,0 +1,58 @@
+# AVC Stroke Prediction — Kubernetes Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: avc-prediction
+  labels:
+    app: avc-prediction
+    version: v3.1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: avc-prediction
+  template:
+    metadata:
+      labels:
+        app: avc-prediction
+        version: v3.1
+    spec:
+      containers:
+        - name: avc-prediction
+          image: avc-prediction:v3.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: avc-prediction-config
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          volumeMounts:
+            - name: model-storage
+              mountPath: /app/ml/saved_models
+            - name: upload-storage
+              mountPath: /app/uploads
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: avc-model-pvc
+        - name: upload-storage
+          emptyDir: {}
