@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     # --- CNN Configuration ---
     cnn_num_classes_binary: int = 2
     cnn_num_classes_multiclass: int = 3
-    cnn_image_size: int = 224
-    cnn_backbone: str = "efficientnet_b0"
+    cnn_image_size: int = 260
+    cnn_backbone: str = "efficientnet_b3"
 
     # --- Risk Scorer Model (Dataset 3 — tabular) ---
     risk_model_path: str = "ml/saved_models/avc_risk_scorer_xgboost.pkl"

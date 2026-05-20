@@ -1,7 +1,7 @@
 """
 AVC Microservice V3.1 — CNN Service
 =====================================
-Inference service for fine-tuned EfficientNetB0 CNN models.
+Inference service for fine-tuned EfficientNet CNN models.
 Handles binary and multiclass AVC classification from CT scans (PNG/JPEG).
 """
 
@@ -33,7 +33,7 @@ class CNNService:
         self.class_names = settings.avc_classes_multiclass  # [Normal, AVC_Ischemique, AVC_Hemorragique]
 
     def load_models(self):
-        """Load the multiclass CNN model (fine-tuned EfficientNetB0)."""
+        """Load the multiclass CNN model (fine-tuned EfficientNet)."""
         if not HAS_TORCH:
             logger.warning("PyTorch unavailable — CNN not loaded")
             return

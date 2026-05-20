@@ -32,12 +32,18 @@ def eval_cnn_models():
         logger.warning("PyTorch not installed — skipping CNN evaluation")
         return
 
-    val_transform = get_val_transforms(224)
+    val_transform = get_val_transforms(260)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
 
     # Ischemic CNN
     if os.path.exists("ml/saved_models/avc_cnn_ischemic.pth"):
         logger.info("\n" + "=" * 50 + "\nISCHEMIC CNN EVALUATION\n" + "=" * 50)
-        model = load_model("ml/saved_models/avc_cnn_ischemic.pth", num_classes=2)
+        model = load_model(
+            "ml/saved_models/avc_cnn_ischemic.pth",
+            num_classes=2,
+            backbone="efficientnet_b2",
+            device=device,
+        )
         dataset = BinaryStrokeDataset("data/AVC Ischémique + Normal", transform=val_transform)
         if len(dataset) > 0:
             evaluate_model(model, dataset, ["Normal", "AVC_Ischemique"])
@@ -45,7 +51,12 @@ def eval_cnn_models():
     # Hemorrhage CNN
     if os.path.exists("ml/saved_models/avc_cnn_hemorrhage.pth"):
         logger.info("\n" + "=" * 50 + "\nHEMORRHAGE CNN EVALUATION\n" + "=" * 50)
-        model = load_model("ml/saved_models/avc_cnn_hemorrhage.pth", num_classes=2)
+        model = load_model(
+            "ml/saved_models/avc_cnn_hemorrhage.pth",
+            num_classes=2,
+            backbone="efficientnet_b2",
+            device=device,
+        )
         dataset = HemorrhageDataset("data/AVC Hémorragique/Original", split="Test", transform=val_transform)
         if len(dataset) > 0:
             evaluate_model(model, dataset, ["Normal", "AVC_Hemorragique"])
@@ -53,7 +64,12 @@ def eval_cnn_models():
     # Multiclass CNN
     if os.path.exists("ml/saved_models/avc_cnn_multiclass.pth"):
         logger.info("\n" + "=" * 50 + "\nMULTICLASS CNN EVALUATION\n" + "=" * 50)
-        model = load_model("ml/saved_models/avc_cnn_multiclass.pth", num_classes=3)
+        model = load_model(
+            "ml/saved_models/avc_cnn_multiclass.pth",
+            num_classes=3,
+            backbone="efficientnet_b3",
+            device=device,
+        )
         dataset = MulticlassAVCDataset(
             "data/AVC Ischémique + Normal",
             "data/AVC Hémorragique/Original",

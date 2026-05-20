@@ -19,7 +19,7 @@ async def analyze_scan(
     file: UploadFile = File(..., description="CT scan image (PNG/JPEG)"),
 ):
     """
-    Analyze a CT scan image using the fine-tuned EfficientNetB0 CNN.
+    Analyze a CT scan image using the fine-tuned EfficientNet CNN.
 
     Returns: AVC type classification, probabilities, Grad-CAM visualization.
     """

@@ -1,13 +1,12 @@
 """
-AVC Microservice V3.0 — CNN Model Architecture
+AVC Microservice V3.1 — CNN Model Architecture
 ================================================
-EfficientNetB0-based classifier for AVC detection on CT scans.
+EfficientNet-based classifier for AVC detection on CT scans.
 
-Why EfficientNetB0?
-- Best accuracy/efficiency trade-off for medical imaging
-- Small enough for CPU inference (~5M params)
-- ImageNet pretrained features transfer well to CT scans
-- Compound scaling optimizes depth, width, and resolution together
+Updates (Colab GPU training):
+- EfficientNet-B2/B3 backbones
+- Deep classification head with stronger regularization
+- Optional partial freezing of early blocks
 """
 
 import torch
@@ -24,14 +23,20 @@ except ImportError:
 
 class StrokeCNN(nn.Module):
     """
-    EfficientNetB0 with custom classification head for AVC detection.
+    EfficientNet with deep classification head for AVC detection.
 
     Supports:
     - Binary: Normal (0) / Stroke (1)
-    - Multi-class: Normal / AVC_Ischemique / IPH / SAH / SDH_EDH
+    - Multi-class: Normal / AVC_Ischemique / AVC_Hemorragique
     """
 
-    def __init__(self, num_classes: int = 2, backbone: str = "efficientnet_b0", pretrained: bool = True):
+    def __init__(
+        self,
+        num_classes: int = 2,
+        backbone: str = "efficientnet_b2",
+        pretrained: bool = True,
+        freeze_blocks: int = 4,
+    ):
         super().__init__()
         if not HAS_TIMM:
             raise ImportError("timm is required for CNN models: pip install timm")
@@ -43,18 +48,40 @@ class StrokeCNN(nn.Module):
         self.backbone = timm.create_model(backbone, pretrained=pretrained, num_classes=0)
         num_features = self.backbone.num_features
 
-        # Custom classification head simplifiée (Allégée pour CPU)
-        self.classifier = nn.Sequential(
-            nn.Dropout(p=0.4),
-            nn.Linear(num_features, num_classes)
+        # Deep classification head (GPU training config)
+        self.head = nn.Sequential(
+            nn.BatchNorm1d(num_features),
+            nn.Dropout(p=0.45),
+            nn.Linear(num_features, 512),
+            nn.GELU(),
+            nn.LayerNorm(512),
+            nn.Dropout(p=0.30),
+            nn.Linear(512, 256),
+            nn.GELU(),
+            nn.Dropout(p=0.20),
+            nn.Linear(256, num_classes),
+        )
+        self.classifier = self.head
+
+        if freeze_blocks is not None and freeze_blocks > 0:
+            self._freeze_backbone_blocks(freeze_blocks)
+
+        logger.info(
+            f"StrokeCNN initialized: {backbone} → {num_classes} classes ({num_features} features)"
         )
 
-        logger.info(f"StrokeCNN initialized: {backbone} → {num_classes} classes ({num_features} features)")
+    def _freeze_backbone_blocks(self, freeze_blocks: int) -> None:
+        """Freeze early backbone blocks for fast transfer learning."""
+        frozen = [f"blocks.{i}" for i in range(freeze_blocks)]
+        frozen += ["conv_stem", "bn1"]
+        for name, param in self.backbone.named_parameters():
+            if any(key in name for key in frozen):
+                param.requires_grad = False
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Forward pass: image → class logits."""
         features = self.backbone(x)
-        logits = self.classifier(features)
+        logits = self.head(features)
         return logits
 
     def predict_proba(self, x: torch.Tensor) -> torch.Tensor:
@@ -63,14 +90,35 @@ class StrokeCNN(nn.Module):
         return torch.softmax(logits, dim=1)
 
 
-def create_model(num_classes: int = 2, backbone: str = "efficientnet_b0", pretrained: bool = True) -> StrokeCNN:
+    def unfreeze(self) -> None:
+        """Unfreeze the full model for fine-tuning."""
+        for param in self.parameters():
+            param.requires_grad = True
+
+
+def create_model(
+    num_classes: int = 2,
+    backbone: str = "efficientnet_b2",
+    pretrained: bool = True,
+    freeze_blocks: int = 4,
+) -> StrokeCNN:
     """Factory function to create a StrokeCNN model."""
-    return StrokeCNN(num_classes=num_classes, backbone=backbone, pretrained=pretrained)
+    return StrokeCNN(
+        num_classes=num_classes,
+        backbone=backbone,
+        pretrained=pretrained,
+        freeze_blocks=freeze_blocks,
+    )
 
 
-def load_model(path: str, num_classes: int = 2, backbone: str = "efficientnet_b0", device: str = "cpu") -> StrokeCNN:
+def load_model(
+    path: str,
+    num_classes: int = 2,
+    backbone: str = "efficientnet_b2",
+    device: str = "cpu",
+) -> StrokeCNN:
     """Load a trained StrokeCNN model from disk."""
-    model = StrokeCNN(num_classes=num_classes, backbone=backbone, pretrained=False)
+    model = StrokeCNN(num_classes=num_classes, backbone=backbone, pretrained=False, freeze_blocks=0)
     state_dict = torch.load(path, map_location=device, weights_only=True)
     model.load_state_dict(state_dict)
     model.eval()

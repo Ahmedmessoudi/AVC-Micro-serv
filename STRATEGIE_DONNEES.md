@@ -11,7 +11,7 @@ Ce dataset est fourni par Kaggle avec une séparation **physique et stricte** su
 *   **Structure sur le disque :**
     *   `data/AVC Hémorragique/Original/Train/`
     *   `data/AVC Hémorragique/Original/Test/`
-*   **Phase d'Entraînement (`train_cnn_hemorrhage.py`) :** Le script charge *uniquement* le dossier `Train`. Ensuite, PyTorch effectue un sous-découpage dynamique (`random_split`) de 80/20 sur ce dossier `Train` pour avoir une courbe de validation et appliquer l'*Early Stopping* (arrêt prématuré si le modèle n'apprend plus).
+*   **Phase d'Entraînement (`train_cnn_hemorrhage.py`) :** Le script charge *uniquement* le dossier `Train`. Une séparation **stratifiée** 80/20 est appliquée via `train_test_split(..., stratify=labels)` pour obtenir un jeu de validation interne. Un **WeightedRandomSampler** est utilisé pour équilibrer les classes pendant l'entraînement.
 *   **Phase de Test (`evaluate_all.py`) :** Le script charge *strictement* le dossier `Test`, garantissant qu'aucune image d'entraînement ne se retrouve dans les statistiques de performance.
 
 ---
@@ -20,17 +20,17 @@ Ce dataset est fourni par Kaggle avec une séparation **physique et stricte** su
 **Source :** [Kaggle - Brain Stroke CT Image Dataset](https://www.kaggle.com/datasets/afridirahman/brain-stroke-ct-image-dataset)
 
 Contrairement au précédent, ce dataset Kaggle est fourni dans un seul grand dossier (contenant `Normal/` et `Stroke/`), sans dossiers "Train" ou "Test".
-*   **Séparation Dynamique (PyTorch) :** Plutôt que de déplacer les fichiers manuellement, la séparation se fait dans la mémoire vive par le code.
-*   **Lors de l'entraînement (`train_cnn_ischemic.py`) :** Le script charge toutes les images du dossier. Il utilise ensuite la fonction mathématique `random_split(dataset, [0.8, 0.2])` de PyTorch.
-    *   **80%** des images sont choisies aléatoirement pour apprendre (Train).
-    *   **20%** sont mises de côté pour évaluer et valider le modèle (Validation/Test).
-*   *Note : À chaque fois que le script est lancé, la répartition aléatoire est différente, ce qui est très pratique pour éviter le sur-apprentissage (overfitting).*
+*   **Séparation Dynamique (Scikit-Learn) :** La séparation se fait en mémoire via `train_test_split(..., stratify=labels)`.
+*   **Lors de l'entraînement (`train_cnn_ischemic.py`) :** Le script charge toutes les images du dossier, puis crée un split **stratifié** 80/20.
+    *   **80%** des images sont utilisées pour apprendre (Train).
+    *   **20%** sont mises de côté pour évaluer et valider le modèle (Validation).
+*   **Équilibrage** : Un **WeightedRandomSampler** pondère les classes dans le DataLoader d'entraînement.
 
 ---
 
 ## 3. Modèle CNN : Multi-classes (Ischémique + Hémorragique + Normal)
 Ce modèle fusionne les datasets 1 et 2 pour classifier un scanner en 3 catégories.
-*   **Lors de l'entraînement (`train_cnn_multiclass.py`) :** Le script fusionne en mémoire l'intégralité du dataset Ischémique et *uniquement* le dossier `Train` du dataset Hémorragique. Ensuite, un `random_split(80/20)` est appliqué sur l'ensemble pour l'apprentissage.
+*   **Lors de l'entraînement (`train_cnn_multiclass.py`) :** Le script fusionne en mémoire l'intégralité du dataset Ischémique et *uniquement* le dossier `Train` du dataset Hémorragique. Les images **Normal** sont plafonnées à 900 échantillons pour limiter le déséquilibre. Une séparation **stratifiée** 80/20 est ensuite appliquée pour l'apprentissage.
 *   **Attention (Fuite de données) :** Puisque le dataset Ischémique n'a pas de dossier "Test" physique, l'évaluation de ce modèle fusionné (`evaluate_all.py`) re-teste le modèle sur certaines images ischémiques qu'il a déjà vues. **Si ce modèle devait passer en production clinique stricte, il faudrait créer un script pour séparer manuellement le dataset ischémique en dossiers physiques Train/Test sur le disque.**
 
 ---

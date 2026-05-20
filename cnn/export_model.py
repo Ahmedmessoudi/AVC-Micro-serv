@@ -1,7 +1,7 @@
 """
 AVC Microservice V3.1 — CNN ONNX Export
 ========================================
-Export fine-tuned EfficientNetB0 to ONNX for production inference.
+Export fine-tuned EfficientNet to ONNX for production inference.
 """
 
 import torch
@@ -13,11 +13,17 @@ def export_to_onnx(
     model_path: str,
     onnx_path: str,
     num_classes: int = 3,
-    image_size: int = 224,
+    image_size: int = 260,
+    backbone: str = "efficientnet_b3",
     device: str = "cpu",
 ):
     """Export PyTorch model to ONNX format."""
-    model = load_model(model_path, num_classes=num_classes, device=device)
+    model = load_model(
+        model_path,
+        num_classes=num_classes,
+        backbone=backbone,
+        device=device,
+    )
     model.eval()
 
     dummy_input = torch.randn(1, 3, image_size, image_size, device=device)
@@ -39,4 +45,5 @@ if __name__ == "__main__":
         "ml/saved_models/avc_cnn_multiclass.pth",
         "ml/saved_models/avc_cnn_multiclass.onnx",
         num_classes=3,
+        backbone="efficientnet_b3",
     )

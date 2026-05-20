@@ -27,12 +27,12 @@ Si vous testez la route `GET /health`, vous verrez par défaut ceci :
   "status": "healthy",
   "model_loaded": false,
   "vlm_loaded": false,
-  "risk_scorer_loaded": true,
-  "version": "3.0.0"
+  "risk_scorer_loaded": false,
+  "version": "3.1.0"
 }
 ```
 **C'est tout à fait normal !**
-- `risk_scorer_loaded: true` : Le modèle XGBoost a été entraîné.
+- `risk_scorer_loaded: true` : Le modèle de risque a été entraîné et chargé (sinon `false`).
 - `vlm_loaded: false` : Le modèle Qwen2-VL est configuré en mode "Lazy-Loading". Il prend plusieurs Go de RAM et ne se chargera que lors de la toute première requête contenant une image de bilan sanguin.
 - `model_loaded: false` : Cela concerne la vision CNN. Le modèle n'existe pas encore. **Pour qu'il passe à `true`, vous devez l'entraîner** (voir l'étape 3 ci-dessous).
 
@@ -43,7 +43,7 @@ Si vous testez la route `GET /health`, vous verrez par défaut ceci :
 Pour pouvoir analyser des scanners cérébraux (images), vous devez générer le modèle Pytorch. Ouvrez un **deuxième terminal**, activez votre `venv`, et lancez ces commandes :
 
 ```bash
-# Entraîner l'Ischémique (1 seule époque pour aller vite)
+# Entraîner l'Ischémique
 python ml/training/train_cnn_ischemic.py
 
 # Entraîner l'Hémorragique
@@ -63,7 +63,7 @@ Voici plusieurs cas cliniques à tester dans l'endpoint `POST /predict`.
 *Dans l'interface Swagger, cliquez sur `Try it out`, remplissez le champ `prompt` et cliquez sur `Execute`.*
 
 ### 🟢 Scénario 1 : Patient Sain (Risque Faible)
-**Objectif :** Vérifier que le modèle XGBoost attribue un score faible.
+**Objectif :** Vérifier que le modèle de risque tabulaire attribue un score faible.
 * **Prompt :** 
   > "Je suis un jeune homme de 25 ans. Je suis en parfaite santé, je ne fume pas et ma tension est normale. Ma glycémie est de 90 mg/dl."
 * **Résultat Attendu :** `avc_type: "Normal"`, `risk_level: "Très faible"` ou `"Faible"`.
@@ -88,7 +88,7 @@ Voici plusieurs cas cliniques à tester dans l'endpoint `POST /predict`.
 
 Dans Swagger UI, utilisez l'endpoint `POST /analyze-scan` ou `POST /predict` (en attachant un fichier au champ `scan_file`) :
 
-1. Prenez une image (PNG/JPEG) du dataset **DS1** ou **DS2** (dossier `data/ct-stroke/` ou `data/ct-hemorrhage/`).
+1. Prenez une image (PNG/JPEG) du dataset **DS1** ou **DS2** (dossier `data/AVC Ischémique + Normal/` ou `data/AVC Hémorragique/Original/`).
 2. Uploadez-la via l'interface.
 3. **Résultat Attendu :** L'API vous renverra le type d'AVC détecté sur le scanner (`AVC_Ischemique` ou `AVC_Hemorragique`) ainsi qu'une image `grad_cam_image` (en base64) montrant la zone affectée en rouge/bleu.
 

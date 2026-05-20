@@ -18,7 +18,7 @@ except ImportError:
 
 
 class GradCAM:
-    """Grad-CAM for EfficientNetB0 stroke classification."""
+    """Grad-CAM for EfficientNet stroke classification."""
 
     def __init__(self, model, target_layer=None):
         self.model = model
@@ -26,7 +26,7 @@ class GradCAM:
         self.gradients = None
         self.activations = None
 
-        # Default: last conv layer of EfficientNetB0 backbone
+        # Default: last conv layer of EfficientNet backbone
         if target_layer is None:
             target_layer = self._get_last_conv_layer()
 

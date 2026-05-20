@@ -297,7 +297,7 @@ echo "=== Dataset 3 — Tabulaire ===" && ls data/tabular/
 ══════════════════════════════════════════════════════════════════════════════
 
                         ┌─────────────────────────────┐
-                        │       UTILISATEUR / API       │
+                        │       UTILISATEUR / API     │
                         └─────────────┬───────────────┘
                                       │
               ┌───────────────────────┼───────────────────────┐
@@ -305,14 +305,14 @@ echo "=== Dataset 3 — Tabulaire ===" && ls data/tabular/
               ▼                       ▼                       ▼
     ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
     │  CT Scan / IRM   │   │  Prompt Médical  │   │  Bilan Médical   │
-    │  (PNG/JPEG/PDF    │   │  (Texte libre)   │   │  (Image/PDF)     │
+    │  (PNG/JPEG/PDF    │   │  (Texte libre)   │   │  (Image/PDF)    │
     └────────┬─────────┘   └────────┬─────────┘   └────────┬─────────┘
              │                      │                       │
              ▼                      ▼                       ▼
     ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
     │   CNN SERVICE    │   │   NLP SERVICE    │   │  Qwen2-VL Service│
     │                  │   │                  │   │                  │
-    │  EfficientNetB0  │   │ spaCy + regex +  │   │  Analyse bilan  │
+    │  EfficientNetB0  │   │ spaCy + regex +  │   │  Analyse bilan   │
     │  Dataset 1+2 :   │   │ transformers :   │   │  médical PDF/img │
     │  Normal          │   │ age, HTA,        │   │  → biomarqueurs  │
     │  AVC Ischémique  │   │ diabète, FA,     │   │  glycémie, TA,   │

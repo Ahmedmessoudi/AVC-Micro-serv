@@ -12,16 +12,19 @@ Ce projet a été refondu en version 3.1 pour utiliser **exclusivement des datas
 
 L'architecture s'articule autour de 3 composants IA majeurs fusionnés dans une API FastAPI :
 
-1.  **CNN Multi-Classes (EfficientNetB0 Fine-tuné)** :
+1.  **CNN Multi-Classes (EfficientNet-B3 Fine-tuné)** :
     *   **Rôle** : Analyse d'imagerie (CT scans cérébraux au format PNG/JPEG).
     *   **Classes** : `Normal`, `AVC_Ischemique` (hypodensité), `AVC_Hemorragique` (hyperdensité).
+    *   **Entrée** : images 260x260, tête profonde avec régularisation (Dropout, LayerNorm).
+    *   **Entraînement** : 2 phases (tête puis fine-tuning complet), Focal Loss + Mixup, sampling pondéré.
     *   **Datasets** : Kaggle Brain Stroke CT + Kaggle Hemorrhage CT.
     *   **Bonus** : Génération de cartes d'activation *Grad-CAM* pour l'explicabilité visuelle.
+    *   **Modèles binaires** : EfficientNet-B2 pour les variantes Ischémique et Hémorragique (optionnels).
 2.  **Moteur de Règles NLP & Score de Risque Tabulaire** :
     *   **Rôle** : Analyse du prompt médical textuel pour extraire les facteurs de risque.
     *   **Extraction (Spacy/Regex)** : Âge, sexe, HTA, diabète, fibrillation auriculaire, etc.
     *   **Détection Urgence** : Recherche de signes cliniques d'urgence (Signes **FAST**).
-    *   **Risk Scorer (XGBoost)** : Évaluation du risque d'AVC ou d'AIT basé sur le dataset tabulaire Kaggle.
+    *   **Risk Scorer (sélection automatique)** : Entraîne XGBoost/RandomForest/LogReg et sauvegarde le meilleur modèle selon le F1-score.
 3.  **VLM (Vision Language Model — Qwen2-VL-2B-Instruct)** :
     *   **Rôle** : Analyse de rapports médicaux (PDF ou images) de biologie/admission.
     *   **Action** : Extraction structurée des biomarqueurs (Glycémie, IMC, tension artérielle) par prompt engineering vision-texte.
@@ -42,13 +45,27 @@ Le projet utilise 3 datasets Kaggle, téléchargeables facilement via l'API.
 ```bash
 pip install kaggle
 # Assurez-vous que ~/.kaggle/kaggle.json est configuré
-mkdir -p data/ct-stroke data/ct-hemorrhage data/tabular
+mkdir -p data
 kaggle datasets download -d afridirahman/brain-stroke-ct-image-dataset
-unzip brain-stroke-ct-image-dataset.zip -d data/ct-stroke/
+unzip brain-stroke-ct-image-dataset.zip -d data/AVC\ Ischémique\ +\ Normal/
 kaggle datasets download -d afridirahman/intracranial-brain-hemorrhage-ct-images
-unzip intracranial-brain-hemorrhage-ct-images.zip -d data/ct-hemorrhage/
+unzip intracranial-brain-hemorrhage-ct-images.zip -d data/AVC\ Hémorragique/Original/
 kaggle datasets download -d fedesoriano/stroke-prediction-dataset
-unzip stroke-prediction-dataset.zip -d data/tabular/
+unzip stroke-prediction-dataset.zip -d data/
+```
+
+### Structure attendue des données :
+```
+data/
+    AVC Ischémique + Normal/
+        Normal/
+        Stroke/
+    AVC Hémorragique/Original/
+        Train/Normal/
+        Train/Hemorrhage/
+        Test/Normal/
+        Test/Hemorrhage/
+    healthcare-dataset-stroke-data.csv
 ```
 
 ---
@@ -87,6 +104,7 @@ python ml/training/train_cnn_multiclass.py
 # Entraîner le modèle de risque tabulaire (Dataset 3)
 python ml/training/train_risk_model.py
 ```
+Si vous avez déjà entraîné sur Colab, copiez simplement les modèles dans `ml/saved_models/`.
 
 ### 5. Lancement de l'API
 ```bash

@@ -9,6 +9,7 @@ Supports the local data structure:
 """
 
 import os
+import random
 from typing import Optional, Tuple, List
 from PIL import Image
 import numpy as np
@@ -129,12 +130,24 @@ class MulticlassAVCDataset(Dataset):
       0 → Normal
       1 → AVC Ischémique (Stroke from ischemic dataset)
       2 → Hémorragie (from hemorrhagic dataset)
+
+    Args:
+        max_normal_samples: Optional cap for Normal class (training balance).
     """
 
-    def __init__(self, ischemic_dir: str, hemorrhagic_dir: str, split: str = "Train", transform=None):
+    def __init__(
+        self,
+        ischemic_dir: str,
+        hemorrhagic_dir: str,
+        split: str = "Train",
+        transform=None,
+        max_normal_samples: Optional[int] = None,
+    ):
         self.transform = transform
         self.samples: List[Tuple[str, int]] = []
         self.classes = ["Normal", "AVC_Ischemique", "Hemorrhage"]
+
+        normal_samples: List[Tuple[str, int]] = []
 
         # Normal from ischemic dataset
         normal_isch = os.path.join(ischemic_dir, "Normal")
@@ -142,7 +155,7 @@ class MulticlassAVCDataset(Dataset):
             for root, _, files in os.walk(normal_isch):
                 for fname in files:
                     if fname.lower().endswith((".jpg", ".jpeg", ".png", ".bmp")):
-                        self.samples.append((os.path.join(root, fname), 0))
+                        normal_samples.append((os.path.join(root, fname), 0))
 
         # Normal from hemorrhagic dataset
         normal_hem = os.path.join(hemorrhagic_dir, split, "Normal")
@@ -150,7 +163,13 @@ class MulticlassAVCDataset(Dataset):
             for root, _, files in os.walk(normal_hem):
                 for fname in files:
                     if fname.lower().endswith((".jpg", ".jpeg", ".png", ".bmp")):
-                        self.samples.append((os.path.join(root, fname), 0))
+                        normal_samples.append((os.path.join(root, fname), 0))
+
+        if max_normal_samples is not None and len(normal_samples) > max_normal_samples:
+            random.shuffle(normal_samples)
+            normal_samples = normal_samples[:max_normal_samples]
+
+        self.samples.extend(normal_samples)
 
         # Ischemic stroke
         stroke_dir = os.path.join(ischemic_dir, "Stroke")

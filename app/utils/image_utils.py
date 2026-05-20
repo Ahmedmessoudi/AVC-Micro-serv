@@ -4,7 +4,7 @@ AVC / Stroke Prediction Microservice V3.0
 Image Utilities — CT scan preprocessing for CNN inference.
 
 Handles:
-- Resize to 224×224 (EfficientNetB0 input)
+- Resize to 260×260 (EfficientNet-B2/B3 input)
 - Normalization (ImageNet mean/std)
 - CLAHE contrast enhancement for CT scans
 - Grayscale to RGB conversion
@@ -30,8 +30,8 @@ except ImportError:
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
-# Default CT scan image size for EfficientNetB0
-DEFAULT_SIZE = 224
+# Default CT scan image size for EfficientNet-B2/B3
+DEFAULT_SIZE = 260
 
 
 def load_image(path: str) -> Image.Image:
@@ -93,7 +93,7 @@ def apply_clahe(image: np.ndarray, clip_limit: float = 2.0, grid_size: int = 8) 
 
 def normalize_for_model(image: np.ndarray) -> np.ndarray:
     """
-    Normalize image using ImageNet mean/std for pretrained EfficientNetB0.
+    Normalize image using ImageNet mean/std for pretrained EfficientNet.
 
     Args:
         image: Input image as numpy array (H, W, 3), values 0-255
