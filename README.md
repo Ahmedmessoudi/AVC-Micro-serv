@@ -2,10 +2,6 @@
 
 Système multimodal d'aide à la détection des AVC par IA, combinant l'analyse d'images médicales (CT Scans), le traitement du langage naturel (NLP) et des grands modèles de langage visuel (VLM).
 
-Ce projet a été refondu en version 3.1 pour utiliser **exclusivement des datasets légers de Kaggle**, supprimant la dépendance aux énormes datasets DICOM/NIfTI.
-
-⚠️ **AVERTISSEMENT MÉDICAL** : Ce microservice est conçu uniquement à des fins de recherche et de démonstration. Il ne constitue **PAS** un dispositif médical et ne doit pas être utilisé pour poser un diagnostic clinique réel.
-
 ---
 
 ## 🏗️ Architecture Technique
